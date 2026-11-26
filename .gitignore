@@ -1,0 +1,6 @@
+
+entorno_api/
+.env
+__pycache__/
+*.py[cod]
+.vscode/

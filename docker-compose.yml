@@ -1,0 +1,14 @@
+
+services:
+  api_agroclima:
+    build: .
+    container_name: contenedor_agroclima
+    restart: always
+
+    ports:
+      - "5000:5000"
+
+    environment:
+      PORT: 5000
+      NOMBRE_EMPRESA: "AgroClima Lambayeque Dockerizado"
+      MODO_SISTEMA: "PRODUCCION_CONTENEDOR"

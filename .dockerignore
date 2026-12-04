@@ -1,0 +1,10 @@
+
+.venv/
+entorno_api/
+venv/
+__pycache__/
+.env
+.git/
+.vscode/
+*.pyc
+.DS_Store

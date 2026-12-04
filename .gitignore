@@ -1,6 +1,7 @@
 
-entorno_api/
 .env
+.venv/
+entorno_api/
+venv/
 __pycache__/
-*.py[cod]
-.vscode/
+*.pyc

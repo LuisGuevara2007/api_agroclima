@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 
 from modelo_sensor import LecturaSensor
 from servicio_ia import generar_recomendacion_agronomica
+from blockchain_agro import CadenaTrazabilidad
 
 # Cargar variables de entorno locales
 load_dotenv()
@@ -18,6 +19,9 @@ CORS(servidor_web)
 
 # Historial temporal de lecturas
 historial_lecturas = []
+
+# Cadena de trazabilidad Blockchain
+cadena_trazabilidad = CadenaTrazabilidad()
 
 
 # ==========================================
@@ -97,9 +101,16 @@ def registrar_telemetria():
         # Guardar lectura en historial
         historial_lecturas.append(resultado_sensor)
 
+        # Registrar bloque en la cadena Blockchain
+        bloque_registrado = cadena_trazabilidad.registrar_bloque(resultado_sensor)
+
         return jsonify({
             "mensaje": "Lectura procesada correctamente",
-            "datos_guardados": resultado_sensor
+            "datos_guardados": resultado_sensor,
+            "bloque_blockchain": {
+                "indice": bloque_registrado.indice,
+                "hash_actual": bloque_registrado.hash_actual
+            }
         }), 201
 
     except (ValueError, TypeError, KeyError) as error:
@@ -108,6 +119,34 @@ def registrar_telemetria():
             "error": "No se pudo procesar la lectura",
             "detalle": str(error)
         }), 400
+
+
+# ==========================================
+# AUDITORÍA DE CADENA BLOCKCHAIN
+# ==========================================
+
+@servidor_web.route("/auditoria", methods=["GET"])
+def auditar_cadena():
+
+    integridad_ok, mensaje_auditoria = cadena_trazabilidad.verificar_integridad()
+
+    bloques_formateados = [
+        {
+            "indice": bloque.indice,
+            "marca_tiempo": bloque.marca_tiempo,
+            "datos_lectura": bloque.datos_lectura,
+            "hash_anterior": bloque.hash_anterior,
+            "hash_actual": bloque.hash_actual,
+        }
+        for bloque in cadena_trazabilidad.cadena
+    ]
+
+    return jsonify({
+        "integridad_verificada": integridad_ok,
+        "estado_auditoria": mensaje_auditoria,
+        "total_bloques": len(bloques_formateados),
+        "blockchain": bloques_formateados,
+    }), 200
 
 
 # ==========================================
